@@ -7,15 +7,28 @@ untuk mengelola mahasiswa, alat, dan transaksi peminjaman.
 ```
 main.py                      # titik masuk program
 menu_app.py                  # antarmuka menu
+database.py                  # koneksi & semua query MySQL
+database_lab.sql             # struktur tabel MySQL
+setup_db.py                  # membuat database & tabel dari file .sql
 models/                      # enums, mahasiswa, alat, transaksi
 managers/                    # mahasiswa_manager, alat_manager, transaksi_manager
 ```
 
 ## Menjalankan
+Data disimpan di MySQL/MariaDB (bisa dilihat lewat phpMyAdmin).
+
+1. Jalankan **MySQL** (dan Apache) di XAMPP.
+2. `pip install -r requirements.txt`
+3. Salin `.env.example` menjadi `.env`, sesuaikan user/password MySQL.
+4. Buat database & tabel (sekali saja): `python setup_db.py`
+5. Jalankan:
 ```
 python main.py            # data kosong
 python main.py --demo     # dengan data contoh
 ```
+`setup_db.py` membaca `database_lab.sql` lalu membuat database + tabel
+(`python setup_db.py --reset` untuk menghapus dan membuat ulang).
+Alternatif: import `database_lab.sql` manual lewat phpMyAdmin.
 Membutuhkan Python 3.10+.
 
 ## Aturan bisnis
@@ -23,6 +36,7 @@ Membutuhkan Python 3.10+.
 - Lama peminjaman maksimal 7 hari
 - Mahasiswa yang punya transaksi aktif tidak bisa dihapus
 - Alat yang sedang dipinjam tidak bisa dihapus
+- Mahasiswa/alat yang sudah punya riwayat transaksi tidak bisa dihapus (menjaga riwayat di database)
 
 ## Kesepakatan antar modul
 - Semua kegagalan dilempar sebagai `ValueError("pesan")`, ditangkap oleh `MenuApp`.
