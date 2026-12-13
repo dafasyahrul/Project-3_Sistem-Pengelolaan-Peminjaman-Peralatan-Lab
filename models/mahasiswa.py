@@ -7,6 +7,13 @@ class Mahasiswa:
         self.__no_hp = no_hp
         self.__transaksi_aktif: list[str] = []  # daftar ID transaksi aktif
 
+    @classmethod
+    def dari_db(cls, nim: str, nama: str, no_hp: str,
+                transaksi_aktif: list[str]) -> "Mahasiswa":
+        mhs = cls(nim, nama, no_hp)
+        mhs.__transaksi_aktif = list(transaksi_aktif)
+        return mhs
+
     @property
     def nim(self) -> str:
         return self.__nim
