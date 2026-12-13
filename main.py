@@ -1,5 +1,6 @@
 import sys
 
+import database
 from managers.alat_manager import AlatManager
 from managers.mahasiswa_manager import MahasiswaManager
 from managers.transaksi_manager import TransaksiManager
@@ -21,6 +22,14 @@ def muat_data_contoh(mahasiswa_mgr, alat_mgr) -> None:
             pass  # sudah ada di database
 
 def main() -> None:
+    try:
+        database.cek_koneksi()
+    except ValueError as e:
+        print(f"[ERROR] {e}")
+        print("Pastikan MySQL di XAMPP sudah di-Start, isi .env benar, "
+              "dan setup_db.py sudah dijalankan.")
+        sys.exit(1)
+
     mahasiswa_mgr = MahasiswaManager()
     alat_mgr = AlatManager()
     transaksi_mgr = TransaksiManager(mahasiswa_mgr, alat_mgr)
