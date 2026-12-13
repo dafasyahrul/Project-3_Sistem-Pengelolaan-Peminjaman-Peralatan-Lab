@@ -1,4 +1,3 @@
-# === FILE UTUH: timpa managers/alat_manager.py ===
 """Pengelola data Alat dan kategori (disimpan di tabel `alat` & `kategori`)."""
 import database as db
 from models.alat import Alat
