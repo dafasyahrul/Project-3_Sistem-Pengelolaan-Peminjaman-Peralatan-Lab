@@ -1,18 +1,35 @@
 import sys
 
+import database
 from managers.alat_manager import AlatManager
 from managers.mahasiswa_manager import MahasiswaManager
 from managers.transaksi_manager import TransaksiManager
 from menu_app import MenuApp
 
 def muat_data_contoh(mahasiswa_mgr, alat_mgr) -> None:
-    mahasiswa_mgr.tambah("2400001", "Budi Santoso", "081234567890")
-    mahasiswa_mgr.tambah("2400002", "Siti Aminah", "085612345678")
-    alat_mgr.tambah("A01", "Multimeter", "Elektronik", 5)
-    alat_mgr.tambah("A02", "Osiloskop", "Elektronik", 2)
-    alat_mgr.tambah("A03", "Mikroskop", "Optik", 3)
+    """Isi data contoh; data yang sudah ada di database dilewati."""
+    contoh = [
+        (mahasiswa_mgr.tambah, ("2400001", "Budi Santoso", "081234567890")),
+        (mahasiswa_mgr.tambah, ("2400002", "Siti Aminah", "085612345678")),
+        (alat_mgr.tambah, ("A01", "Multimeter", "Elektronik", 5)),
+        (alat_mgr.tambah, ("A02", "Osiloskop", "Elektronik", 2)),
+        (alat_mgr.tambah, ("A03", "Mikroskop", "Optik", 3)),
+    ]
+    for fungsi, argumen in contoh:
+        try:
+            fungsi(*argumen)
+        except ValueError:
+            pass  # sudah ada di database
 
 def main() -> None:
+    try:
+        database.cek_koneksi()
+    except ValueError as e:
+        print(f"[ERROR] {e}")
+        print("Pastikan MySQL di XAMPP sudah di-Start, isi .env benar, "
+              "dan setup_db.py sudah dijalankan.")
+        sys.exit(1)
+
     mahasiswa_mgr = MahasiswaManager()
     alat_mgr = AlatManager()
     transaksi_mgr = TransaksiManager(mahasiswa_mgr, alat_mgr)

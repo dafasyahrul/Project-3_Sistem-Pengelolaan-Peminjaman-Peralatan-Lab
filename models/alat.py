@@ -14,6 +14,21 @@ class Alat:
         self.__stok_rusak_ringan = 0
         self.__stok_rusak_berat = 0
 
+    @classmethod
+    def dari_db(cls, kode, nama, kategori, stok_total, stok_tersedia,
+                stok_dipinjam, stok_rusak_ringan, stok_rusak_berat) -> "Alat":
+        """Bentuk objek dari baris database (tanpa validasi stok awal)."""
+        obj = cls.__new__(cls)
+        obj.__kode = kode
+        obj.__nama = nama
+        obj.__kategori = kategori
+        obj.__stok_total = stok_total
+        obj.__stok_tersedia = stok_tersedia
+        obj.__stok_dipinjam = stok_dipinjam
+        obj.__stok_rusak_ringan = stok_rusak_ringan
+        obj.__stok_rusak_berat = stok_rusak_berat
+        return obj
+
     @property
     def kode(self) -> str:
         return self.__kode
