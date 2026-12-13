@@ -19,6 +19,23 @@ class ItemPeminjaman:
         item = cls(alat, jumlah)
         item.__jumlah_kembali = jumlah_kembali
         return item
+        
+    @classmethod
+    def dari_db(cls, alat: Alat, jumlah: int, jumlah_kembali: int) -> "ItemPeminjaman":
+        item = cls(alat, jumlah)
+        item.__jumlah_kembali = jumlah_kembali
+        return item
+
+    @classmethod
+    def dari_db(cls, id_transaksi: str, mahasiswa: Mahasiswa,
+                tanggal_pinjam: date, batas_kembali: date,
+                status: StatusTransaksi, items: list[ItemPeminjaman],
+                pengembalian: list[Pengembalian]) -> "Transaksi":
+        trx = cls(id_transaksi, mahasiswa, tanggal_pinjam, batas_kembali)
+        trx.__daftar_item = list(items)
+        trx.__daftar_pengembalian = list(pengembalian)
+        trx.__status = status
+        return trx
 
     @property
     def alat(self) -> Alat:
