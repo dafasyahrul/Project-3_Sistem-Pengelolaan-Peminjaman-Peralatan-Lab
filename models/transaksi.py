@@ -1,4 +1,3 @@
-"""Kelas Transaksi, ItemPeminjaman, dan Pengembalian."""
 from datetime import date
 
 from models.alat import Alat
@@ -7,7 +6,6 @@ from models.mahasiswa import Mahasiswa
 
 
 class ItemPeminjaman:
-    """Satu baris alat dalam sebuah transaksi."""
 
     def __init__(self, alat: Alat, jumlah: int):
         if jumlah < 1:
@@ -15,6 +13,29 @@ class ItemPeminjaman:
         self.__alat = alat
         self.__jumlah = jumlah
         self.__jumlah_kembali = 0
+
+    @classmethod
+    def dari_db(cls, alat: Alat, jumlah: int, jumlah_kembali: int) -> "ItemPeminjaman":
+        item = cls(alat, jumlah)
+        item.__jumlah_kembali = jumlah_kembali
+        return item
+        
+    @classmethod
+    def dari_db(cls, alat: Alat, jumlah: int, jumlah_kembali: int) -> "ItemPeminjaman":
+        item = cls(alat, jumlah)
+        item.__jumlah_kembali = jumlah_kembali
+        return item
+
+    @classmethod
+    def dari_db(cls, id_transaksi: str, mahasiswa: Mahasiswa,
+                tanggal_pinjam: date, batas_kembali: date,
+                status: StatusTransaksi, items: list[ItemPeminjaman],
+                pengembalian: list[Pengembalian]) -> "Transaksi":
+        trx = cls(id_transaksi, mahasiswa, tanggal_pinjam, batas_kembali)
+        trx.__daftar_item = list(items)
+        trx.__daftar_pengembalian = list(pengembalian)
+        trx.__status = status
+        return trx
 
     @property
     def alat(self) -> Alat:
@@ -44,7 +65,6 @@ class ItemPeminjaman:
 
 
 class Pengembalian:
-    """Catatan satu kali pengembalian."""
 
     def __init__(self, alat: Alat, jumlah: int, kondisi: KondisiAlat,
                  tanggal_kembali: date):
@@ -85,7 +105,18 @@ class Transaksi:
         self.__batas_kembali = batas_kembali
         self.__status = StatusTransaksi.DIPINJAM
 
-    # ---- getter ----
+    @classmethod
+    def dari_db(cls, id_transaksi: str, mahasiswa: Mahasiswa,
+                tanggal_pinjam: date, batas_kembali: date,
+                status: StatusTransaksi, items: list[ItemPeminjaman],
+                pengembalian: list[Pengembalian]) -> "Transaksi":
+        trx = cls(id_transaksi, mahasiswa, tanggal_pinjam, batas_kembali)
+        trx.__daftar_item = list(items)
+        trx.__daftar_pengembalian = list(pengembalian)
+        trx.__status = status
+        return trx
+
+
     @property
     def id_transaksi(self) -> str:
         return self.__id_transaksi
@@ -114,7 +145,7 @@ class Transaksi:
     def status(self) -> StatusTransaksi:
         return self.__status
 
-    # ---- perilaku ----
+    
     def __cari_item(self, kode: str) -> ItemPeminjaman | None:
         kode = kode.strip().upper()
         for item in self.__daftar_item:
@@ -134,7 +165,6 @@ class Transaksi:
             raise ValueError(f"Alat {kode} tidak ada di transaksi {self.__id_transaksi}.")
         if item.sudah_kembali_semua():
             raise ValueError(f"Alat {item.alat.kode} sudah dikembalikan semua.")
-        # item.kembalikan memvalidasi jumlah sebelum stok alat diubah
         item.kembalikan(jumlah)
         item.alat.terima_kembali(jumlah, kondisi)
         self.__daftar_pengembalian.append(
