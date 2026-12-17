@@ -6,13 +6,13 @@ class Alat:  # class Alat = cetakan (model) untuk satu jenis alat lab beserta ri
         if stok_total < 1:  # validasi: stok awal tidak boleh kurang dari 1
             raise ValueError("Stok harus minimal 1.")  # lempar error; pesannya nanti ditangkap oleh MenuApp
         self.__kode = kode  # atribut private (diawali __): kode unik alat, mis. "A01"
-        self.__nama = nama  # atribut private: nama alat, mis. "Multimeter"
-        self.__kategori = kategori  # atribut private: kategori alat, mis. "Elektronik"
-        self.__stok_total = stok_total  # atribut private: jumlah seluruh unit alat yang dimiliki lab
-        self.__stok_tersedia = stok_total  # unit yang siap dipinjam; awalnya sama dengan stok total
-        self.__stok_dipinjam = 0  # unit yang sedang dipinjam; awalnya 0
-        self.__stok_rusak_ringan = 0  # unit yang kembali dalam kondisi rusak ringan; awalnya 0
-        self.__stok_rusak_berat = 0  # unit yang kembali dalam kondisi rusak berat; awalnya 0
+        self.__nama = nama  
+        self.__kategori = kategori  
+        self.__stok_total = stok_total  
+        self.__stok_tersedia = stok_total  
+        self.__stok_dipinjam = 0  
+        self.__stok_rusak_ringan = 0  
+        self.__stok_rusak_berat = 0  
 
     @classmethod  # method milik class (bukan objek): dipanggil lewat Alat.dari_db(...)
     def dari_db(cls, kode, nama, kategori, stok_total, stok_tersedia,
