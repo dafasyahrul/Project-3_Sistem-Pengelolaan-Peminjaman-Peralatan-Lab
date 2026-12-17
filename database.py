@@ -14,7 +14,7 @@ load_dotenv()
 
 KATEGORI_AWAL = ("Elektronik", "Mekanik", "Optik", "Umum")
 
-def konfigurasi(dengan_database: bool = True) -> dict:
+def konfigurasi(dengan_database: bool = True) -> dict: # Mengumpulkan pengaturan koneksi ke dalam satu dictionary.
     cfg = {
         "host": os.getenv("DB_HOST", "localhost"),
         "port": int(os.getenv("DB_PORT", "3306")),
@@ -22,12 +22,12 @@ def konfigurasi(dengan_database: bool = True) -> dict:
         "password": os.getenv("DB_PASSWORD", ""),
         "charset": "utf8mb4",
     }
-    if dengan_database:
+    if dengan_database: # dengan_database=True  -> sambung langsung ke database db_lab (dipakai aplikasi)
         cfg["database"] = os.getenv("DB_NAME", "db_lab")
     return cfg
 
 
-def get_connection():
+def get_connection(): # Membuka satu koneksi baru ke MySQL memakai pengaturan di atas.
     return mysql.connector.connect(**konfigurasi())
 
 
@@ -51,7 +51,7 @@ def koneksi():
         raise ValueError(f"Tidak bisa terhubung ke database: {e}") from e
     cur = conn.cursor(dictionary=True, buffered=True)
     try:
-        yield cur
+        yield cur # yield = di sinilah isi blok "with" dijalankan (cursor diberikan).
         conn.commit()
     except mysql.connector.Error as e:
         conn.rollback()
