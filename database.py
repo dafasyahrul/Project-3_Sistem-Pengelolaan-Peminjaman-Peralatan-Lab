@@ -32,10 +32,14 @@ def get_connection():
 
 
 def cek_koneksi() -> None:
+    """Pastikan MySQL menyala dan tabel sudah dibuat (via setup_db.py)."""
+    # Buka koneksi; kalau gagal, koneksi() melempar ValueError
     with koneksi() as cur:
         try:
+            # Query ringan untuk memastikan tabel kategori ada
             cur.execute("SELECT 1 FROM kategori LIMIT 1")
         except mysql.connector.Error:
+            # Query gagal, dianggap tabel belum dibuat
             raise ValueError("Tabel belum dibuat. Jalankan dulu: python setup_db.py")
 
 
