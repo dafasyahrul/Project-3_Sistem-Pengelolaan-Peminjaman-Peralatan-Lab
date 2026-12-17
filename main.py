@@ -6,19 +6,19 @@ from managers.mahasiswa_manager import MahasiswaManager
 from managers.transaksi_manager import TransaksiManager
 from menu_app import MenuApp
 
-def muat_data_contoh(mahasiswa_mgr, alat_mgr) -> None:
+def muat_data_contoh(mahasiswa_mgr, alat_mgr) -> None:  # mengisi data contoh (dipanggil saat program dijalankan dengan --demo)
     """Isi data contoh; data yang sudah ada di database dilewati."""
-    contoh = [
-        (mahasiswa_mgr.tambah, ("2400001", "Budi Santoso", "081234567890")),
-        (mahasiswa_mgr.tambah, ("2400002", "Siti Aminah", "085612345678")),
-        (alat_mgr.tambah, ("A01", "Multimeter", "Elektronik", 5)),
-        (alat_mgr.tambah, ("A02", "Osiloskop", "Elektronik", 2)),
-        (alat_mgr.tambah, ("A03", "Mikroskop", "Optik", 3)),
+    contoh = [  # daftar data contoh berpasangan: (method yang dipanggil, argumennya)
+        (mahasiswa_mgr.tambah, ("2400001", "Budi Santoso", "081234567890")),  # mahasiswa contoh 1: NIM, nama, no HP
+        (mahasiswa_mgr.tambah, ("2400002", "Siti Aminah", "085612345678")),  # mahasiswa contoh 2
+        (alat_mgr.tambah, ("A01", "Multimeter", "Elektronik", 5)),  # alat contoh 1: kode, nama, kategori, stok
+        (alat_mgr.tambah, ("A02", "Osiloskop", "Elektronik", 2)),  # alat contoh 2
+        (alat_mgr.tambah, ("A03", "Mikroskop", "Optik", 3)),  # alat contoh 3
     ]
-    for fungsi, argumen in contoh:
-        try:
-            fungsi(*argumen)
-        except ValueError:
+    for fungsi, argumen in contoh:  # ulangi untuk setiap pasangan data contoh
+        try:  # coba simpan data contoh
+            fungsi(*argumen)  # panggil method tambah dengan argumennya (tanda * membuka tuple jadi argumen terpisah)
+        except ValueError:  # jika gagal karena data sudah ada di database
             pass  # sudah ada di database
 
 def main() -> None:
