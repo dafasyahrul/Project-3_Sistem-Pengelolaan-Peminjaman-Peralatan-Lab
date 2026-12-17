@@ -188,100 +188,106 @@ def delete_mahasiswa(cur, nim: str) -> None:
 
 
 # Transaksi
+
+# Memuat data transaksi
 def _muat_transaksi(cur, where: str = "", params: tuple = ()) -> list[Transaksi]:
     cur.execute(f"SELECT * FROM transaksi {where} "
-                f"ORDER BY LENGTH(id_transaksi), id_transaksi", params)
-    rows = cur.fetchall()
+                f"ORDER BY LENGTH(id_transaksi), id_transaksi", params)    # Mengambil data transaksi dan mengurutkan berdasarkan ID.
+    rows = cur.fetchall()    # Mengambil seluruh hasil query.
     if not rows:
-        return []
+        return []    # Mengembalikan list kosong jika tidak ada transaksi.
 
-    ids = [r["id_transaksi"] for r in rows]
-    ph = ",".join(["%s"] * len(ids))
+    ids = [r["id_transaksi"] for r in rows]    # Mengumpulkan seluruh ID transaksi.
+    ph = ",".join(["%s"] * len(ids))    # Membuat placeholder sesuai jumlah ID.
     cur.execute(f"SELECT * FROM item_peminjaman WHERE id_transaksi IN ({ph}) "
-                f"ORDER BY id", ids)
+                f"ORDER BY id", ids)    # Mengambil seluruh item dari transaksi tersebut.
     item_rows = cur.fetchall()
     cur.execute(f"SELECT * FROM pengembalian WHERE id_transaksi IN ({ph}) "
-                f"ORDER BY id", ids)
+                f"ORDER BY id", ids)    # Mengambil seluruh riwayat pengembalian.
     kembali_rows = cur.fetchall()
 
-    kode_set = sorted({r["kode_alat"] for r in item_rows})
+    kode_set = sorted({r["kode_alat"] for r in item_rows})    # Mengumpulkan kode alat yang unik.
     alat_map: dict[str, Alat] = {}
     if kode_set:
         pk = ",".join(["%s"] * len(kode_set))
-        cur.execute(f"SELECT * FROM alat WHERE kode IN ({pk})", kode_set)
-        alat_map = {r["kode"]: _bentuk_alat(r) for r in cur.fetchall()}
+        cur.execute(f"SELECT * FROM alat WHERE kode IN ({pk})", kode_set)    # Mengambil data alat berdasarkan kode.
+        alat_map = {r["kode"]: _bentuk_alat(r) for r in cur.fetchall()}    # Membentuk objek alat dan menyimpannya berdasarkan kode.
 
-    nim_set = sorted({r["nim"] for r in rows})
+    nim_set = sorted({r["nim"] for r in rows})    # Mengumpulkan NIM mahasiswa yang unik.
     pn = ",".join(["%s"] * len(nim_set))
-    cur.execute(f"SELECT * FROM mahasiswa WHERE nim IN ({pn})", nim_set)
-    mhs_map = {m.nim: m for m in _bentuk_mahasiswa(cur, cur.fetchall())}
+    cur.execute(f"SELECT * FROM mahasiswa WHERE nim IN ({pn})", nim_set)    # Mengambil data mahasiswa terkait.
+    mhs_map = {m.nim: m for m in _bentuk_mahasiswa(cur, cur.fetchall())}    # Membentuk objek mahasiswa berdasarkan NIM.
 
     hasil = []
     for r in rows:
         tid = r["id_transaksi"]
         items = [ItemPeminjaman.dari_db(alat_map[i["kode_alat"]], i["jumlah"],
                                         i["jumlah_kembali"])
-                 for i in item_rows if i["id_transaksi"] == tid]
+                 for i in item_rows if i["id_transaksi"] == tid]    # Membentuk kembali daftar item untuk setiap transaksi.
         kembali = [Pengembalian(alat_map[k["kode_alat"]], k["jumlah"],
                                 KondisiAlat(k["kondisi"]), k["tanggal_kembali"])
-                   for k in kembali_rows if k["id_transaksi"] == tid]
-        hasil.append(Transaksi.dari_db(
+                   for k in kembali_rows if k["id_transaksi"] == tid]    # Membentuk kembali riwayat pengembalian.
+        hasil.append(Transaksi.dari_db(    # Membentuk objek transaksi lengkap dari data database.
             tid, mhs_map[r["nim"]], r["tanggal_pinjam"], r["batas_kembali"],
             StatusTransaksi(r["status"]), items, kembali))
-    return hasil
+    return hasil    # Mengembalikan seluruh transaksi dalam bentuk objek Transaksi.
 
 
+# Fungsi pengambilan transaksi
 def ambil_transaksi(cur, id_trx: str) -> Transaksi:
-    hasil = _muat_transaksi(cur, "WHERE id_transaksi = %s", (id_trx,))
+    hasil = _muat_transaksi(cur, "WHERE id_transaksi = %s", (id_trx,))    # Mengambil transaksi berdasarkan ID.
     if not hasil:
-        raise ValueError(f"Transaksi {id_trx} tidak ditemukan.")
-    return hasil[0]
+        raise ValueError(f"Transaksi {id_trx} tidak ditemukan.")    # Menampilkan error jika transaksi tidak ditemukan.
+    return hasil[0]    # Mengembalikan satu objek transaksi.
 
 
 def semua_transaksi(cur) -> list[Transaksi]:
-    return _muat_transaksi(cur)
+    return _muat_transaksi(cur)    # Mengambil seluruh transaksi.
 
 
 def transaksi_milik(cur, nim: str) -> list[Transaksi]:
-    return _muat_transaksi(cur, "WHERE nim = %s", (nim,))
+    return _muat_transaksi(cur, "WHERE nim = %s", (nim,))    # Mengambil transaksi berdasarkan NIM mahasiswa.
 
 
+# Membuat ID transaksi
 def id_transaksi_berikutnya(cur) -> str:
     cur.execute("SELECT COALESCE(MAX(CAST(SUBSTRING(id_transaksi, 5) AS UNSIGNED)), 0) + 1 "
-                "AS n FROM transaksi")
-    return f"TRX-{int(cur.fetchone()['n']):03d}"
+                "AS n FROM transaksi")    # Mengambil angka ID terbesar lalu menambahkannya satu.
+    return f"TRX-{int(cur.fetchone()['n']):03d}"    # Membentuk ID dengan format TRX-001, TRX-002, dan seterusnya.
 
 
+# Menyimpan transaksi baru
 def insert_transaksi(cur, trx: Transaksi) -> None:
     cur.execute(
         "INSERT INTO transaksi (id_transaksi, nim, tanggal_pinjam, batas_kembali, status) "
-        "VALUES (%s, %s, %s, %s, %s)",
+        "VALUES (%s, %s, %s, %s, %s)",    # Menyimpan data utama transaksi ke tabel transaksi.
         (trx.id_transaksi, trx.mahasiswa.nim, trx.tanggal_pinjam,
          trx.batas_kembali, trx.status.value))
     for item in trx.daftar_item:
         cur.execute(
             "INSERT INTO item_peminjaman (id_transaksi, kode_alat, jumlah, jumlah_kembali) "
-            "VALUES (%s, %s, %s, %s)",
+            "VALUES (%s, %s, %s, %s)",    # Menyimpan setiap alat yang dipinjam ke tabel item_peminjaman.
             (trx.id_transaksi, item.alat.kode, item.jumlah, item.jumlah_kembali))
-        update_alat(cur, item.alat)
+        update_alat(cur, item.alat)    # Memperbarui data stok alat setelah peminjaman.
 
 
+# Memperbarui transaksi
 def simpan_perubahan_transaksi(cur, trx: Transaksi) -> None:
     for item in trx.daftar_item:
-        update_alat(cur, item.alat)
+        update_alat(cur, item.alat)    # Memperbarui stok dan kondisi alat.
         cur.execute(
-            "UPDATE item_peminjaman SET jumlah_kembali = %s "
+            "UPDATE item_peminjaman SET jumlah_kembali = %s "    # Memperbarui jumlah alat yang sudah dikembalikan.
             "WHERE id_transaksi = %s AND kode_alat = %s",
             (item.jumlah_kembali, trx.id_transaksi, item.alat.kode))
     cur.execute("UPDATE transaksi SET status = %s WHERE id_transaksi = %s",
-                (trx.status.value, trx.id_transaksi))
+                (trx.status.value, trx.id_transaksi))    # Memperbarui status transaksi.
 
     cur.execute("SELECT COUNT(*) AS n FROM pengembalian WHERE id_transaksi = %s",
-                (trx.id_transaksi,))
-    sudah_tersimpan = int(cur.fetchone()["n"])
-    for p in trx.daftar_pengembalian[sudah_tersimpan:]:
+                (trx.id_transaksi,))    # Menghitung jumlah riwayat pengembalian yang sudah tersimpan.
+    sudah_tersimpan = int(cur.fetchone()["n"])    # Mengambil jumlah riwayat yang sudah ada di database.
+    for p in trx.daftar_pengembalian[sudah_tersimpan:]:    # Mengambil hanya riwayat pengembalian yang belum tersimpan.
         cur.execute(
             "INSERT INTO pengembalian (id_transaksi, kode_alat, jumlah, kondisi, "
-            "tanggal_kembali) VALUES (%s, %s, %s, %s, %s)",
+            "tanggal_kembali) VALUES (%s, %s, %s, %s, %s)",    # Menambahkan riwayat pengembalian baru.
             (trx.id_transaksi, p.alat.kode, p.jumlah, p.kondisi.value,
              p.tanggal_kembali))
