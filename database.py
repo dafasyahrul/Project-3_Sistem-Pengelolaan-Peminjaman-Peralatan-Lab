@@ -60,68 +60,68 @@ def koneksi():
         conn.close()
 
 
-# ----------------------------------------------------------------- kategori
-def semua_kategori(cur) -> list[str]:
-    cur.execute("SELECT nama FROM kategori ORDER BY nama")
-    return [r["nama"] for r in cur.fetchall()]
+# kategori
+def semua_kategori(cur) -> list[str]:  # mengambil semua nama kategori dari tabel `kategori`
+    cur.execute("SELECT nama FROM kategori ORDER BY nama")  # query SQL: ambil kolom nama, urut abjad
+    return [r["nama"] for r in cur.fetchall()]  # ubah hasil query (list dict) menjadi list nama kategori
 
 
-def tambah_kategori(cur, nama: str) -> None:
-    cur.execute("INSERT INTO kategori (nama) VALUES (%s)", (nama,))
+def tambah_kategori(cur, nama: str) -> None:  # menyimpan satu kategori baru ke tabel `kategori`
+    cur.execute("INSERT INTO kategori (nama) VALUES (%s)", (nama,))  # %s = placeholder aman (mencegah SQL injection)
 
 
-# --------------------------------------------------------------------- alat
-def _bentuk_alat(r: dict) -> Alat:
-    return Alat.dari_db(r["kode"], r["nama"], r["kategori"], r["stok_total"],
-                        r["stok_tersedia"], r["stok_dipinjam"],
-                        r["stok_rusak_ringan"], r["stok_rusak_berat"])
+# alat
+def _bentuk_alat(r: dict) -> Alat:  # fungsi internal: mengubah satu baris tabel `alat` menjadi objek Alat
+    return Alat.dari_db(r["kode"], r["nama"], r["kategori"], r["stok_total"],  # panggil factory Alat.dari_db dengan nilai dari kolom tabel
+                        r["stok_tersedia"], r["stok_dipinjam"],  # kolom stok tersedia dan dipinjam
+                        r["stok_rusak_ringan"], r["stok_rusak_berat"])  # kolom stok rusak ringan dan rusak berat
 
 
-def ambil_alat(cur, kode: str) -> Alat:
-    kode = kode.strip().upper()
-    cur.execute("SELECT * FROM alat WHERE kode = %s", (kode,))
-    row = cur.fetchone()
-    if row is None:
-        raise ValueError(f"Alat dengan kode {kode} tidak ditemukan.")
-    return _bentuk_alat(row)
+def ambil_alat(cur, kode: str) -> Alat:  # mengambil satu alat dari database berdasarkan kode
+    kode = kode.strip().upper()  # rapikan kode: buang spasi dan jadikan huruf besar
+    cur.execute("SELECT * FROM alat WHERE kode = %s", (kode,))  # query: ambil baris alat dengan kode tersebut
+    row = cur.fetchone()  # ambil satu baris hasil (None jika tidak ada)
+    if row is None:  # jika alat tidak ditemukan
+        raise ValueError(f"Alat dengan kode {kode} tidak ditemukan.")  # lempar error
+    return _bentuk_alat(row)  # ubah baris menjadi objek Alat lalu kembalikan
 
 
-def semua_alat(cur) -> list[Alat]:
-    cur.execute("SELECT * FROM alat ORDER BY kode")
-    return [_bentuk_alat(r) for r in cur.fetchall()]
+def semua_alat(cur) -> list[Alat]:  # mengambil seluruh alat dari database
+    cur.execute("SELECT * FROM alat ORDER BY kode")  # query: semua baris alat, urut berdasarkan kode
+    return [_bentuk_alat(r) for r in cur.fetchall()]  # ubah setiap baris menjadi objek Alat
 
 
-def kode_alat_ada(cur, kode: str) -> bool:
-    cur.execute("SELECT 1 AS x FROM alat WHERE kode = %s", (kode,))
-    return cur.fetchone() is not None
+def kode_alat_ada(cur, kode: str) -> bool:  # mengecek apakah kode alat sudah terdaftar
+    cur.execute("SELECT 1 AS x FROM alat WHERE kode = %s", (kode,))  # query ringan: cukup cek ada atau tidaknya baris
+    return cur.fetchone() is not None  # True jika ada baris hasil, False jika tidak
 
 
-def insert_alat(cur, a: Alat) -> None:
-    cur.execute(
-        "INSERT INTO alat (kode, nama, kategori, stok_total, stok_tersedia, "
-        "stok_dipinjam, stok_rusak_ringan, stok_rusak_berat) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
-        (a.kode, a.nama, a.kategori, a.stok_total, a.stok_tersedia,
-         a.stok_dipinjam, a.stok_rusak_ringan, a.stok_rusak_berat))
+def insert_alat(cur, a: Alat) -> None:  # menyimpan alat baru ke tabel `alat`
+    cur.execute(  # menjalankan query INSERT
+        "INSERT INTO alat (kode, nama, kategori, stok_total, stok_tersedia, "  # daftar kolom tujuan (bagian 1)
+        "stok_dipinjam, stok_rusak_ringan, stok_rusak_berat) "  # daftar kolom tujuan (bagian 2)
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",  # 8 placeholder, satu untuk tiap kolom
+        (a.kode, a.nama, a.kategori, a.stok_total, a.stok_tersedia,  # nilai yang diisikan: diambil dari objek Alat
+         a.stok_dipinjam, a.stok_rusak_ringan, a.stok_rusak_berat))  # sisa nilai untuk kolom stok
 
 
-def update_alat(cur, a: Alat) -> None:
-    cur.execute(
-        "UPDATE alat SET nama = %s, kategori = %s, stok_total = %s, "
-        "stok_tersedia = %s, stok_dipinjam = %s, stok_rusak_ringan = %s, "
-        "stok_rusak_berat = %s WHERE kode = %s",
-        (a.nama, a.kategori, a.stok_total, a.stok_tersedia, a.stok_dipinjam,
-         a.stok_rusak_ringan, a.stok_rusak_berat, a.kode))
+def update_alat(cur, a: Alat) -> None:  # memperbarui data & stok alat yang sudah ada (juga dipakai bagian transaksi)
+    cur.execute(  # menjalankan query UPDATE
+        "UPDATE alat SET nama = %s, kategori = %s, stok_total = %s, "  # kolom yang diperbarui (bagian 1)
+        "stok_tersedia = %s, stok_dipinjam = %s, stok_rusak_ringan = %s, "  # kolom yang diperbarui (bagian 2)
+        "stok_rusak_berat = %s WHERE kode = %s",  # kolom terakhir, dan syarat: hanya alat dengan kode ini
+        (a.nama, a.kategori, a.stok_total, a.stok_tersedia, a.stok_dipinjam,  # nilai baru dari objek Alat
+         a.stok_rusak_ringan, a.stok_rusak_berat, a.kode))  # sisa nilai, terakhir kode untuk klausa WHERE
 
 
-def alat_punya_riwayat(cur, kode: str) -> bool:
-    cur.execute("SELECT 1 AS x FROM item_peminjaman WHERE kode_alat = %s LIMIT 1",
-                (kode,))
-    return cur.fetchone() is not None
+def alat_punya_riwayat(cur, kode: str) -> bool:  # mengecek apakah alat pernah muncul di transaksi peminjaman
+    cur.execute("SELECT 1 AS x FROM item_peminjaman WHERE kode_alat = %s LIMIT 1",  # cari satu baris di tabel item_peminjaman dengan kode ini
+                (kode,))  # nilai untuk placeholder %s
+    return cur.fetchone() is not None  # True jika alat pernah dipinjam (punya riwayat)
 
 
-def delete_alat(cur, kode: str) -> None:
-    cur.execute("DELETE FROM alat WHERE kode = %s", (kode,))
+def delete_alat(cur, kode: str) -> None:  # menghapus alat dari tabel `alat`
+    cur.execute("DELETE FROM alat WHERE kode = %s", (kode,))  # query DELETE untuk alat dengan kode tersebut
 
 
 # Mahasiswa
