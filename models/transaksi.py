@@ -14,11 +14,11 @@ class ItemPeminjaman:
         self.__jumlah = jumlah
         self.__jumlah_kembali = 0
 
-    @classmethod
-    def dari_db(cls, alat: Alat, jumlah: int, jumlah_kembali: int) -> "ItemPeminjaman":
-        item = cls(alat, jumlah)
-        item.__jumlah_kembali = jumlah_kembali
-        return item
+    @classmethod    # Menandakan method ini merupakan classmethod yang menerima class melalui parameter cls.
+    def dari_db(cls, alat: Alat, jumlah: int, jumlah_kembali: int) -> "ItemPeminjaman":    # Method untuk membuat objek ItemPeminjaman berdasarkan data dari database.
+        item = cls(alat, jumlah)    # Membuat objek baru dengan membawa data alat dan jumlah yang dipinjam.
+        item.__jumlah_kembali = jumlah_kembali    # Mengisi jumlah alat yang sudah dikembalikan sesuai data dari database.
+        return item    # Mengembalikan objek ItemPeminjaman yang sudah dilengkapi riwayat pengembaliannya.
 
     @property
     def alat(self) -> Alat:
@@ -88,16 +88,16 @@ class Transaksi:
         self.__batas_kembali = batas_kembali
         self.__status = StatusTransaksi.DIPINJAM
 
-    @classmethod
-    def dari_db(cls, id_transaksi: str, mahasiswa: Mahasiswa,
-                tanggal_pinjam: date, batas_kembali: date,
-                status: StatusTransaksi, items: list[ItemPeminjaman],
-                pengembalian: list[Pengembalian]) -> "Transaksi":
-        trx = cls(id_transaksi, mahasiswa, tanggal_pinjam, batas_kembali)
-        trx.__daftar_item = list(items)
-        trx.__daftar_pengembalian = list(pengembalian)
-        trx.__status = status
-        return trx
+    @classmethod    # Menandakan method ini merupakan classmethod yang menerima class melalui parameter cls.
+    def dari_db(cls, id_transaksi: str, mahasiswa: Mahasiswa,    # Method untuk membuat objek Transaksi berdasarkan data dari database.
+                tanggal_pinjam: date, batas_kembali: date,    # Menerima tanggal peminjaman dan batas waktu pengembalian.
+                status: StatusTransaksi, items: list[ItemPeminjaman],    # Menerima status transaksi dan daftar barang yang dipinjam.
+                pengembalian: list[Pengembalian]) -> "Transaksi":    # Menerima riwayat pengembalian dan menentukan hasil berupa objek Transaksi.
+        trx = cls(id_transaksi, mahasiswa, tanggal_pinjam, batas_kembali)    # Membuat objek Transaksi dengan data identitas dan tanggal peminjaman.
+        trx.__daftar_item = list(items)    # Mengisi daftar barang yang dipinjam berdasarkan data items.
+        trx.__daftar_pengembalian = list(pengembalian)    # Mengisi daftar riwayat pengembalian berdasarkan data pengembalian.
+        trx.__status = status    # Mengatur status transaksi sesuai data dari database.
+        return trx    # Mengembalikan objek Transaksi yang sudah dilengkapi seluruh datanya.
 
 
     @property
